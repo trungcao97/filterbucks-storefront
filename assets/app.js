@@ -83,7 +83,7 @@ function home() {
  </div></section>
 
  <section class="props band"><div class="wrap">
-  ${[['Free shipping, no minimum', 'Every order ships free from US warehouses, even a single 4-pack.', 'M4 14h20v14H4zM24 18h8l4 5v5H24zM10 32a3 3 0 1 0 0 .1M30 32a3 3 0 1 0 0 .1'],
+  ${[['Free shipping, no minimum', 'Every order to the lower 48 ships free from US warehouses, even a single 4-pack. Alaska, Hawaii and territories: $9.99.', 'M4 14h20v14H4zM24 18h8l4 5v5H24zM10 32a3 3 0 1 0 0 .1M30 32a3 3 0 1 0 0 .1'],
      ['Fit Guarantee', "If a filter doesn't fit your fountain, we refund you. Keep the filters.", 'M20 4l13 5v9c0 9-6 15-13 18C13 33 7 27 7 18V9zM14 20l4 4 8-9'],
      ['Up to ' + Math.round(best * 100) + '% less per filter', "Compared with the fountain maker's own filters, bought in our biggest pack.", 'M6 22L20 8h12v12L18 34zM27 13a1 1 0 1 0 0 .1']
     ].map(([t, d, path]) => `<div class="prop"><svg viewBox="0 0 40 40"><path d="${path}" fill="none" stroke="var(--blue)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg><div><h3>${t}</h3><p>${d}</p></div></div>`).join('')}
@@ -199,7 +199,7 @@ function product(h) {
   <h2 style="margin:40px 0 16px">FilterBucks vs. the maker's filter</h2>
   <div class="scroll"><table><thead><tr><th></th><th class="n">Maker's filter</th><th class="n">FilterBucks 24-pack</th></tr></thead><tbody>
    <tr><td>Price per filter</td><td class="n">${p.oem.pack ? money(oemEach(p)) : 'from ' + money(p.oem.from) + ' a pack'}</td><td class="n"><b>${money(each(p, 3))}</b></td></tr>
-   <tr><td>Shipping</td><td class="n">Free over a minimum</td><td class="n">Always free</td></tr>
+   <tr><td>Shipping (lower 48)</td><td class="n">Free over a minimum</td><td class="n">Always free</td></tr>
   </tbody></table></div>
   <p class="note" style="margin-top:8px">Maker price from ${esc(p.oem.src)}, ${esc(CAT.oemCheckedOn)}${p.oem.pack ? `, ${p.oem.pack}-pack list price` : ''}.</p>
  </div></section>`;
@@ -237,7 +237,7 @@ const helpPage = () => `<section class="band"><div class="wrap" style="max-width
     ['How often should I change the filter?', "Follow your fountain maker's interval: about every 2 weeks for KittySpout and Petlibro, every 3–4 weeks for Selene. Homes with several pets, or hard water, may need it sooner."],
     ['How does Auto-Delivery work?', 'You get a discount on every order and free shipping. Pick a schedule on the product page, and skip, change or cancel any time from your account.'],
     ["My fountain isn't listed", 'Email help@filterbucks.com with the brand and model. We add new fountains as we fit-test them.', 'request'],
-    ['Where do orders ship from?', 'From US warehouses, usually within 1–2 business days.'],
+    ['Where do orders ship from, and what does shipping cost?', 'From US warehouses, usually within 1–2 business days. Shipping is free on every order to the 48 contiguous states and DC, with Express available for $9.99. Orders to Alaska, Hawaii, US territories and APO/FPO addresses ship for $9.99.'],
     ['Will using compatible filters void my fountain warranty?', "Check your fountain's warranty terms. Under US law a maker generally can't void a warranty just because you used another brand's parts, unless that part caused the damage."]
    ].map(([q, a, id]) => `<details ${id ? `id="${id}"` : ''}><summary>${q}</summary><p>${a}</p></details>`).join('')}
 </div></section>`;
