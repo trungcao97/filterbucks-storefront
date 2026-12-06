@@ -1,0 +1,11 @@
+{
+  "name": "filterbucks-storefront",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "check:live": "node scripts/check.mjs --live",
+    "sitemap": "node scripts/sitemap.mjs",
+    "preview": "npx --yes serve -s -l 4321 ."
+  }
+}

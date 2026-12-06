@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FilterBucks | Replacement Filters for Cat & Dog Water Fountains</title>
+<meta name="description" content="Compatible replacement filters for KittySpout, Petlibro and Selene pet fountains. Packs of 4 to 24, free shipping on every order, 10% off with Auto-Delivery.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#cfd9e3"/><stop offset=".45" stop-color="#f7fbff"/><stop offset="1" stop-color="#9fb0c1"/></linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe9ff"/><stop offset="1" stop-color="#5cc3f5"/></linearGradient>
+    <pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#1c2a36"/><circle cx="3" cy="3" r="1.2" fill="#3a4b5a"/></pattern>
+    <symbol id="cart-rect" viewBox="0 0 120 150"><rect x="6" y="10" width="108" height="134" rx="10" fill="#0b1b2b" opacity=".12"/><rect x="0" y="0" width="108" height="134" rx="10" fill="#fff"/><rect x="12" y="16" width="84" height="100" rx="5" fill="url(#mesh)"/><rect x="0" y="0" width="108" height="10" rx="5" fill="#e6eef5"/><rect x="40" y="122" width="28" height="6" rx="3" fill="#0a5bd8"/></symbol>
+    <symbol id="cart-round" viewBox="0 0 140 140"><circle cx="74" cy="76" r="62" fill="#0b1b2b" opacity=".12"/><circle cx="70" cy="70" r="62" fill="#fff"/><circle cx="70" cy="70" r="46" fill="url(#mesh)"/><circle cx="70" cy="70" r="14" fill="#e6eef5"/></symbol>
+    <symbol id="sponge" viewBox="0 0 80 50"><rect x="0" y="0" width="80" height="50" rx="12" fill="#3a3f45"/><g fill="#555c63"><circle cx="14" cy="14" r="3"/><circle cx="34" cy="22" r="4"/><circle cx="58" cy="12" r="3"/><circle cx="66" cy="34" r="4"/><circle cx="22" cy="36" r="3"/><circle cx="46" cy="38" r="2.5"/></g></symbol>
+  </defs>
+</svg>
+
+<div class="promo">Free shipping on every order. No minimum. Save more with Auto-Delivery.</div>
+<header>
+  <div class="hdr">
+    <a class="logo" href="/" aria-label="FilterBucks home">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#ffd23f"/><circle cx="17" cy="17" r="12.5" fill="none" stroke="#0b1b2b" stroke-width="1.5" stroke-dasharray="2 2"/><path d="M17 7c4 5 6.5 8.5 6.5 11.5a6.5 6.5 0 0 1-13 0C10.5 15.5 13 12 17 7z" fill="#0a5bd8"/><path d="M14 19a3 3 0 0 0 3 3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+      <span>Filter<b>Bucks</b></span>
+    </a>
+    <nav class="main" aria-label="Main">
+      <a href="/" data-jump="finder">Find my filter</a>
+      <a href="/brands">Shop by brand</a>
+      <a href="/auto-delivery">Auto-Delivery</a>
+      <a href="/help">Help</a>
+    </nav>
+    <button class="cartbtn" id="openCart" aria-label="Open cart">Cart <span id="cartCount">0</span></button>
+  </div>
+</header>
+<div class="proto" id="previewBar" hidden>Preview: checkout opens when the store goes live.</div>
+
+<main id="view"></main>
+
+<footer class="band">
+  <div class="wrap">
+    <div>
+      <a class="logo" href="/"><span>Filter<b style="color:#6aa8ff">Bucks</b></span></a>
+      <p style="margin-top:12px;font-size:15px">Premium replacement filters for the cat and dog fountains you already own, at a fair price, shipped free.</p>
+      <p style="margin-top:12px;font-size:15px">help@filterbucks.com</p>
+    </div>
+    <div><h3>Shop</h3><a href="/brands/kittyspout">KittySpout filters</a><a href="/brands/petlibro">Petlibro filters</a><a href="/brands/selene">Selene filters</a><a href="/brands">All brands</a></div>
+    <div><h3>Help</h3><a href="/help">FAQ</a><a href="/auto-delivery">Auto-Delivery</a><a href="/help" data-jump="fitq">Fit Guarantee</a><a id="acctLink" href="#">My account</a></div>
+    <div><h3>Company</h3><a href="/help">About FilterBucks</a><a href="/help">Shipping &amp; returns</a><a id="termsLink" href="#">Terms</a><a id="privacyLink" href="#">Privacy</a></div>
+  </div>
+  <p class="legal">© <span id="yr">2026</span> FilterBucks. FilterBucks makes compatible replacement filters and is not affiliated with, sponsored by or endorsed by KittySpout, DoggySpout, Petlibro or Selene. Brand and model names are used only to show which fountains our filters fit.</p>
+</footer>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="sh" data-close></div>
+  <aside class="pn" role="dialog" aria-label="Your cart">
+    <div class="hd"><h3>Your cart</h3><button class="x" data-close aria-label="Close cart">×</button></div>
+    <div class="ls" id="cartList"></div>
+    <div class="ft" id="cartFoot"></div>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/assets/config.js"></script>
+<script src="/assets/catalog.js"></script>
+<script src="/assets/shopify.js"></script>
+<script src="/assets/app.js"></script>
+</body>
+</html>
