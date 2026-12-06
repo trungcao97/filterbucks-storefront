@@ -17,13 +17,14 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = n => '$' + n.toFixed(2);
 let LIVE = {};
+let liveLoaded = false;
 
 /* ---------- pricing (live first, catalog fallback) ---------- */
 const pk = (p, i) => (LIVE[p.handle] || [])[i] || null;
 const price = (p, i) => pk(p, i) ? pk(p, i).price : CAT.fallbackTiers[p.tier][i];
 const each = (p, i) => price(p, i) / PACKS[i];
 const plans = (p, i) => pk(p, i) ? pk(p, i).plans : [];
-const subOffered = (p, i) => !SHOP.connected() || plans(p, i).length > 0;
+const subOffered = (p, i) => !SHOP.connected() || !liveLoaded || plans(p, i).length > 0;
 const subPrice = (p, i, planIdx) => { const pl = plans(p, i)[planIdx || 0]; return pl ? pl.price : price(p, i) * (1 - CAT.fallbackSubPct / 100); };
 const subPct = (p, i) => Math.round((1 - subPrice(p, i, 0) / price(p, i)) * 100);
 const available = (p, i) => !pk(p, i) || pk(p, i).available;
@@ -159,16 +160,26 @@ function brandPage(id) {
 
 const brandsPage = () => `<section class="band"><div class="wrap"><p class="crumb"><a href="/">Home</a> / Brands</p><h1 style="margin-bottom:24px">Shop by fountain brand</h1>${brandGrid()}<h2 style="margin:48px 0 20px">Every filter we make</h2><div class="grid">${P.map(card).join('')}</div></div></section>`;
 
-let sel = { pi: 1, sub: true, plan: 0, qty: 1 };
+let sel = { pi: 1, sub: true, plan: null, qty: 1 };
+const planMonths = name => { const m = /every\s+(\d+)?\s*month/i.exec(name || ''); return m ? (m[1] ? +m[1] : 1) : null; };
+// The plan whose interval is closest to how long this pack lasts
+function bestPlan(p, i) {
+  const pl = plans(p, i), want = Math.max(1, months(p, i));
+  let best = 0, gap = Infinity;
+  pl.forEach((x, k) => { const m = planMonths(x.name); if (m != null && Math.abs(m - want) < gap) { gap = Math.abs(m - want); best = k; } });
+  return best;
+}
 function freqOptions(p) {
   const pl = plans(p, sel.pi);
-  if (pl.length) return pl.map((x, i) => `<option value="${i}" ${i === sel.plan ? 'selected' : ''}>${esc(x.name)}</option>`).join('');
+  const rec = bestPlan(p, sel.pi);
+  if (pl.length) return pl.map((x, i) => `<option value="${i}" ${i === sel.plan ? 'selected' : ''}>${esc(x.name)}${i === rec ? ' (recommended)' : ''}</option>`).join('');
   const m = months(p, sel.pi);
   return `<option value="0">Every ${m} months (recommended)</option>`;
 }
 function product(h) {
   const p = byH[h]; if (!p) return notFound();
-  if (!subOffered(p, sel.pi)) sel.sub = false;
+  const subOn = subOffered(p, sel.pi) && sel.sub;
+  if (sel.plan == null) sel.plan = bestPlan(p, sel.pi);
   return `<section class="band"><div class="wrap">
   <p class="crumb"><a href="/">Home</a> / <a href="/brands/${p.b}">${esc(bName(p.b))}</a> / ${esc(p.name)}</p>
   <div class="pdp">
@@ -181,9 +192,9 @@ function product(h) {
     ${p.not ? `<p class="warn">${esc(p.not)}</p>` : ''}
     <label>Pack size</label>
     <div class="packs" id="packs">${PACKS.map((n, i) => `<button class="pk" data-pi="${i}" aria-pressed="${i === sel.pi}" ${available(p, i) ? '' : 'disabled'}>${i ? `<span class="s">Save ${savePct(p, i)}%</span>` : ''}<span class="n">${n}</span><span class="e">${money(each(p, i))} each</span><span class="p">${available(p, i) ? money(price(p, i)) : 'Sold out'}</span><span class="e">≈ ${months(p, i)} mo supply</span></button>`).join('')}</div>
-    ${subOffered(p, sel.pi) ? `<label class="opt"><input type="radio" name="pt" value="sub" ${sel.sub ? 'checked' : ''}><span><b>Auto-Delivery</b> <span class="tag" style="font-size:12px">${subPct(p, sel.pi)}% off</span><small>Ships on your schedule. Skip or cancel anytime.</small>
+    ${subOffered(p, sel.pi) ? `<label class="opt"><input type="radio" name="pt" value="sub" ${subOn ? 'checked' : ''}><span><b>Auto-Delivery</b> <span class="tag" style="font-size:12px">${subPct(p, sel.pi)}% off</span><small>Ships on your schedule. Skip or cancel anytime.</small>
       <select class="freq" id="freq" aria-label="Delivery frequency">${freqOptions(p)}</select></span><span class="r" id="subP"></span></label>` : ''}
-    <label class="opt"><input type="radio" name="pt" value="once" ${sel.sub ? '' : 'checked'}><span><b>One-time purchase</b><small>Free shipping, no minimum.</small></span><span class="r" id="onceP"></span></label>
+    <label class="opt"><input type="radio" name="pt" value="once" ${subOn ? '' : 'checked'}><span><b>One-time purchase</b><small>Free shipping, no minimum.</small></span><span class="r" id="onceP"></span></label>
     <div class="buy"><div class="qty"><button id="qm" aria-label="Fewer">−</button><output id="qv">${sel.qty}</output><button id="qp" aria-label="More">+</button></div><button class="btn" id="add" ${available(p, sel.pi) ? '' : 'disabled'}>Add to cart</button></div>
     <p class="note" style="margin-top:10px">Covered by our Fit Guarantee. Ships free in 1–2 business days.</p>
    </div>
@@ -214,14 +225,16 @@ function bindProduct(h) {
     $('#qv').textContent = sel.qty;
   };
   upd();
-  $('#packs').addEventListener('click', e => { const b = e.target.closest('.pk'); if (!b || b.disabled) return; sel.pi = +b.dataset.pi; sel.plan = 0; render(); });
+  $('#packs').addEventListener('click', e => { const b = e.target.closest('.pk'); if (!b || b.disabled) return; sel.pi = +b.dataset.pi; sel.plan = null; render(); });
   document.querySelectorAll('input[name=pt]').forEach(r => r.addEventListener('change', () => { if (r.checked) sel.sub = r.value === 'sub'; }));
   if ($('#freq')) $('#freq').addEventListener('change', e => { sel.plan = +e.target.value; upd(); });
   $('#qm').onclick = () => { sel.qty = Math.max(1, sel.qty - 1); upd(); };
   $('#qp').onclick = () => { sel.qty = Math.min(10, sel.qty + 1); upd(); };
   $('#add').onclick = () => {
-    const pl = sel.sub ? plans(p, sel.pi)[sel.plan] : null;
-    const line = { h, pi: sel.pi, sub: sel.sub, plan: pl ? pl.id : null, planName: pl ? pl.name : (sel.sub ? `Every ${months(p, sel.pi)} months` : ''), qty: sel.qty };
+    if (SHOP.connected() && !liveLoaded) { toast('Loading prices, try again in a second.'); return; }
+    const useSub = sel.sub && subOffered(p, sel.pi);
+    const pl = useSub ? plans(p, sel.pi)[sel.plan] : null;
+    const line = { h, pi: sel.pi, sub: useSub, plan: pl ? pl.id : null, planName: pl ? pl.name : (useSub ? `Every ${months(p, sel.pi)} months` : ''), qty: sel.qty };
     const ex = cart.find(l => l.h === h && l.pi === line.pi && l.sub === line.sub && l.plan === line.plan);
     if (ex) ex.qty += line.qty; else cart.push(line);
     save(); drawCart(); openCart();
@@ -281,7 +294,7 @@ function doJump() { if (!pendingJump) return; const el = document.getElementById
 function nav(url) {
   const u = new URL(url, location.origin);
   const same = u.pathname === location.pathname;
-  if (!same) { if (u.pathname.startsWith('/filters/')) sel = { pi: 1, sub: true, plan: 0, qty: 1 }; history.pushState({}, '', u.pathname); render(); }
+  if (!same) { if (u.pathname.startsWith('/filters/')) sel = { pi: 1, sub: true, plan: null, qty: 1 }; history.pushState({}, '', u.pathname); render(); }
   if (pendingJump) doJump(); else if (!same) window.scrollTo(0, 0);
   if (!same) SHOP.track('PageView');
 }
@@ -344,6 +357,8 @@ $('#previewBar').hidden = SHOP.connected();
 render(); drawCart();
 SHOP.loadLive().then(live => {
   LIVE = live;
+  liveLoaded = true;
+  sel.plan = null;
   // drop cart lines whose plan no longer exists
   cart = cart.filter(l => !l.sub || !SHOP.connected() || plans(byH[l.h], l.pi).some(x => x.id === l.plan));
   save(); render(); drawCart();
