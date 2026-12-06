@@ -58,8 +58,13 @@ before the Storefront token is set, and checkout stays off until it is.
    - Shopify → Settings → Domains → Connect existing domain → `checkout.filterbucks.com`.
      At Squarespace add `CNAME checkout → shops.myshopify.com`. Then set
      `checkout.filterbucks.com` as the Shopify **primary domain**.
-   - Shopify → Online Store → Preferences: keep the password page on, so the
-     Shopify theme isn't a second public storefront.
+   - At launch: Shopify → Online Store → switch the store from Private to **Public**
+     (checkout won't open while the store is password-protected). Then install Shopify's
+     redirect theme so anyone landing on the Shopify theme is sent to filterbucks.com:
+     download https://github.com/Shopify/hydrogen-redirect-theme/archive/refs/heads/main.zip,
+     Online Store → Import → upload it → Edit theme → Theme settings → Storefront →
+     Hostname `filterbucks.com` → Publish. `vercel.json` already maps Shopify-style
+     `/products/<handle>` and `/collections/...` links to the matching FilterBucks pages.
 5. **Pixels**: IDs into `assets/config.js`. The purchase event comes from Shopify's checkout pixels.
 
 ## Checks before merging

@@ -11,7 +11,7 @@
 window.FB_CONFIG = {
   checkoutDomain: "checkout.filterbucks.com",   // Shopify primary domain (checkout lives here)
   storefrontDomain: "0hq0nt-yb.myshopify.com",  // FilterBucks Storefront API host
-  storefrontToken: "",                          // PUBLIC token, paste once
+  storefrontToken: "cc15d46e0fd8e22abb0982ccd9c9cd8d",  // PUBLIC token (Headless channel)
   apiVersion: "2026-10",
 
   // Tracking: leave blank to skip a platform
