@@ -256,6 +256,20 @@ const helpPage = () => `<section class="band"><div class="wrap" style="max-width
 </div></section>`;
 
 const autoPage = () => `${howBlock()}<section class="band"><div class="wrap"><h2 style="margin-bottom:12px">Start with your fountain</h2><p style="color:var(--mute);margin-bottom:20px">Auto-Delivery is set on each product page. Pick your filter below.</p><div class="grid">${P.map(card).join('')}</div></div></section>`;
+let POLICIES = null; // null = not loaded yet
+function cleanHtml(html) {
+  // Policy text is the store's own HTML from Shopify; drop anything that could run code
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  doc.querySelectorAll('script,style,iframe,object,embed,form,link,meta').forEach(n => n.remove());
+  doc.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name); }));
+  return doc.body.innerHTML;
+}
+function policyPage(h) {
+  if (POLICIES === null) return `<section class="band"><div class="wrap"><p class="note">Loading…</p></div></section>`;
+  const p = POLICIES[h];
+  if (!p) return notFound();
+  return `<section class="band"><div class="wrap policy" style="max-width:860px"><p class="crumb"><a href="/">Home</a> / ${esc(p.title)}</p><h1 style="margin-bottom:20px">${esc(p.title)}</h1><div id="policyBody"></div></div></section>`;
+}
 const notFound = () => `<section class="band"><div class="wrap"><h1>Page not found</h1><p style="margin:12px 0 20px;color:var(--mute)">That page doesn't exist. Find your filter instead.</p><a class="btn" href="/">Find my filter</a></div></section>`;
 
 function bindHome() {
@@ -283,10 +297,12 @@ function render() {
   else if (seg[0] === 'filters' && seg[1]) { const p = byH[seg[1]]; html = product(seg[1]); title = p ? `${bName(p.b)} ${p.name} Replacement Filters | FilterBucks` : 'Not found | FilterBucks'; }
   else if (seg[0] === 'help') { html = helpPage(); title = 'Help & FAQ | FilterBucks'; }
   else if (seg[0] === 'auto-delivery') { html = autoPage(); title = 'Auto-Delivery | FilterBucks'; }
+  else if (seg[0] === 'policies' && seg[1]) { html = policyPage(seg[1]); title = ((POLICIES || {})[seg[1]] || {}).title ? POLICIES[seg[1]].title + ' | FilterBucks' : 'Policies | FilterBucks'; }
   else { html = notFound(); title = 'Not found | FilterBucks'; }
   document.title = title;
   $('#view').innerHTML = html;
   if (seg[0] === 'filters' && byH[seg[1]]) bindProduct(seg[1]);
+  if (seg[0] === 'policies' && POLICIES && POLICIES[seg[1]] && $('#policyBody')) $('#policyBody').innerHTML = cleanHtml(POLICIES[seg[1]].body);
   bindHome();
 }
 let pendingJump = null;
@@ -350,10 +366,14 @@ let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.style.di
 $('#yr').textContent = new Date().getFullYear();
 if (C.checkoutDomain) {
   $('#acctLink').href = 'https://' + C.checkoutDomain + '/account';
-  $('#termsLink').href = 'https://' + C.checkoutDomain + '/policies/terms-of-service';
-  $('#privacyLink').href = 'https://' + C.checkoutDomain + '/policies/privacy-policy';
 }
 $('#previewBar').hidden = SHOP.connected();
+SHOP.loadPolicies().then(pol => {
+  POLICIES = pol;
+  const box = $('#companyLinks');
+  Object.keys(pol).forEach(h => { const a = document.createElement('a'); a.href = '/policies/' + h; a.textContent = pol[h].title; box.appendChild(a); });
+  if (location.pathname.startsWith('/policies/')) render();
+});
 render(); drawCart();
 SHOP.loadLive().then(live => {
   LIVE = live;

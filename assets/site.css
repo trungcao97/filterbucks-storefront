@@ -164,3 +164,5 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .flow{animation:drip 1.4s linear infinite}
 .pk:disabled{opacity:.5;cursor:not-allowed}
 .proto[hidden]{display:none}
+.policy p,.policy li{max-width:70ch;color:var(--ink)}
+.policy h2{font-size:22px;margin:28px 0 8px}

@@ -58,6 +58,19 @@
     }).catch(function (e) { console.error("[filterbucks] live catalog failed", e); return {}; });
   }
 
+
+  var POLICIES = "{ shop { privacyPolicy { handle title body } refundPolicy { handle title body } shippingPolicy { handle title body } " +
+    "termsOfService { handle title body } subscriptionPolicy { handle title body } } }";
+  /* Returns { handle: {title, body} } for every policy published in Shopify */
+  function loadPolicies() {
+    if (!connected()) return Promise.resolve({});
+    return storefront(POLICIES).then(function (d) {
+      var out = {};
+      Object.keys(d.shop).forEach(function (k) { var p = d.shop[k]; if (p && p.handle) out[p.handle] = { title: p.title, body: p.body }; });
+      return out;
+    }).catch(function (e) { console.error("[filterbucks] policies failed", e); return {}; });
+  }
+
   var CART_CREATE = "mutation($input: CartInput!) { cartCreate(input: $input) { " +
     "cart { id checkoutUrl } userErrors { field message } } }";
 
@@ -137,5 +150,5 @@
   }
   initPixels();
 
-  window.FB_SHOP = { connected: connected, loadLive: loadLive, checkout: checkout, track: track };
+  window.FB_SHOP = { connected: connected, loadLive: loadLive, loadPolicies: loadPolicies, checkout: checkout, track: track };
 })();
